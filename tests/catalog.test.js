@@ -233,6 +233,32 @@ describe("sortGames", () => {
     expect(titles(sortGames(input, "rating"))).toEqual(["High", "Mid", "None"]);
   });
 
+  it("sorts by recently added (edition-id insertion order), unknown last", () => {
+    // Mirrors the December 2026 PS+ claims: no purchase_date at all, but the
+    // newest owned_games ids. The default sort must surface them, not bury
+    // them under every dated game.
+    const input = [
+      g("Old Dated", { purchase_date: 20150101, latest_edition_id: 10 }),
+      g("Amnesia: The Bunker", {
+        purchase_date: null,
+        latest_edition_id: 2519,
+      }),
+      g("Legacy", { purchase_date: null }),
+      g("DRAGON BALL XENOVERSE 2", {
+        purchase_date: null,
+        latest_edition_id: 2517,
+      }),
+      g("THPS 3 + 4", { purchase_date: null, latest_edition_id: 2518 }),
+    ];
+    expect(titles(sortGames(input, "added_desc"))).toEqual([
+      "Amnesia: The Bunker",
+      "THPS 3 + 4",
+      "DRAGON BALL XENOVERSE 2",
+      "Old Dated",
+      "Legacy",
+    ]);
+  });
+
   it("does not mutate the input array", () => {
     const input = [
       g("B", { release_ts: 978307200 }),

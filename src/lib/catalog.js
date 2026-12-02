@@ -262,6 +262,17 @@ function byNumber(getter, direction) {
 }
 
 /**
+ * Recency key for the default "Recently Added" sort: the highest owned_games
+ * id among a game's editions (see catalog-store's latest_edition_id). Null for
+ * legacy rows with no edition data, which then sort last.
+ * @param {Object} game
+ * @returns {number|null}
+ */
+function addedSequence(game) {
+  return parseNumber(game?.latest_edition_id);
+}
+
+/**
  * Sort a list of games by the UI's chosen dimension. Returns a new array (never
  * mutates the input) so it's safe to call on a `$derived` filtered list.
  *
@@ -271,6 +282,7 @@ function byNumber(getter, direction) {
  * Supported `sortBy` values:
  *   title          — A→Z
  *   rating         — highest first
+ *   added_desc     — most recently added to the catalog first (see below)
  *   purchased      — most recently acquired first, with unreleased
  *                    pre-orders pinned above everything else (a pre-order
  *                    sorts by its fixed purchase date once it releases)
@@ -394,6 +406,16 @@ export function sortGames(games, sortBy, now = Date.now()) {
       );
     case "rating":
       return sorted.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
+    case "added_desc":
+      // Most recently added to the catalog first, using the monotonic
+      // owned_games id as an insertion-order proxy (catalog_games has no
+      // "added at" timestamp; `games.created_at` is rewritten on every
+      // rebuild and is useless for this). This is the DEFAULT sort: a PS+
+      // claim like December 2026's Amnesia/Xenoverse/THPS arrives with no
+      // acquisition_date, so a purchase-date sort would bury it below every
+      // dated game (1,000+ cards deep) and it would look missing. Nulls
+      // (legacy catalog_views rows with no editions) sink to the bottom.
+      return sorted.sort(byNumber(addedSequence, "desc"));
     case "purchased": {
       // Unreleased pre-orders pin to the top: they are the most recent thing
       // you own, and burying them by purchase date is how a brand-new

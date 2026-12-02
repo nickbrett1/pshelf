@@ -54,6 +54,10 @@ function slimGame(g) {
     time_to_beat_completely: g.time_to_beat_completely,
     price: g.price,
     num_editions: g.num_editions,
+    // Insertion-order proxy for "recently added" (highest owned_games id among
+    // the game's editions). Used by the default "Recently Added" sort so a
+    // just-claimed PS+ title with no acquisition date still appears at the top.
+    latest_edition_id: g.latest_edition_id,
     purchased: g.purchased,
     igdb_id: g.igdb_id,
     // Canonical IGDB page URL for the expanded card's "more info" link (see
