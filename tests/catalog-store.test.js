@@ -180,7 +180,6 @@ describe("mapRow", () => {
       formats: ["digital", "physical"],
       ownership_classes: ["purchased"],
       num_editions: 2,
-      latest_edition_id: 7,
       purchased: true,
       retailer: "PSN",
       cover: "/covers/ai.jpg",
@@ -234,7 +233,6 @@ describe("mapRow", () => {
       formats: ["physical"],
       ownership_classes: ["purchased"],
       num_editions: 1,
-      latest_edition_id: null,
       purchased: true,
       retailer: "GameStop",
       cover: "/covers/h.jpg",
@@ -397,20 +395,6 @@ describe("mapRow", () => {
     expect(mapRow({ title: "Arr", editions: [{ id: 1 }] }).editions).toEqual([
       { id: 1 },
     ]);
-  });
-
-  it("derives latest_edition_id (insertion-order recency) from editions", () => {
-    const row = mapRow({
-      title: "Tony Hawk's™ Pro Skater™ 3 + 4",
-      editions: JSON.stringify([{ id: 2519 }, { id: 2401 }, { id: 2500 }]),
-    });
-    expect(row.latest_edition_id).toBe(2519);
-    // Missing / legacy editions have no proxy -> null (sorts last).
-    expect(mapRow({ title: "Legacy" }).latest_edition_id).toBeNull();
-    expect(
-      mapRow({ title: "Arr", editions: [{ id: 7 }, { id: "9" }] })
-        .latest_edition_id,
-    ).toBe(9);
   });
 
   it("falls back gracefully when columns are missing", () => {

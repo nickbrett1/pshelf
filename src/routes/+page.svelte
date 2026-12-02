@@ -33,10 +33,7 @@
   let classFilter = $state("all");
   let genreFilter = $state("all");
   let playFilter = $state("all");
-  // Default view: most recently added first. Purchase-date sorting is still
-  // available, but it hides PS+ claims (they carry no acquisition date) at the
-  // bottom of the list — a new claim looked missing after its notification.
-  let sortBy = $state("added_desc");
+  let sortBy = $state("purchased");
 
   // Play state is edited in-place per card. We keep the server-provided value
   // in `data.games[].play_state` and layer optimistic overrides on top while a
@@ -296,7 +293,7 @@
     classFilter = "all";
     genreFilter = "all";
     playFilter = "all";
-    sortBy = "added_desc";
+    sortBy = "purchased";
   }
 </script>
 
@@ -417,7 +414,6 @@
           <option value="price_desc">Price: Most Expensive</option>
           <option value="purchased">Purchase Date: Newest</option>
           <option value="rating">Rating: Highest</option>
-          <option value="added_desc">Recently Added</option>
           <option value="released_desc">Release Date: Newest</option>
           <option value="released_asc">Release Date: Oldest</option>
           <option value="time_desc">Time to Beat: Longest</option>

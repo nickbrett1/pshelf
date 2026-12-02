@@ -48,7 +48,6 @@ function resolveDbPath() {
  * @returns {Object}
  */
 export function mapRow(row) {
-  const editions = parseEditions(row.editions);
   return {
     id: row.game_id ?? row.owned_game_id ?? row.id ?? null,
     title: row.title ?? row.name ?? "Untitled",
@@ -95,14 +94,7 @@ export function mapRow(row) {
     psvr2: row.is_psvr2 === 1 || row.is_psvr2 === true,
     // The editions JSON array (one element per owned purchase/edition) on
     // catalog_games. Legacy rows have none.
-    editions,
-    // Highest owned_games row id among this game's editions. SQLite assigns
-    // these monotonically, so it is a stable "when was this added to the
-    // catalog" ordering — the only recency signal catalog_games exposes for
-    // rows with no acquisition date (PS+ claims, psn_api entitlements). The UI
-    // uses it for the "Recently Added" sort so a freshly-claimed title can't
-    // sink below 1,000 older cards (see sortGames).
-    latest_edition_id: maxEditionId(editions),
+    editions: parseEditions(row.editions),
     price: row.price ?? null,
     earliest_acquisition: row.earliest_acquisition ?? null,
     provenance: parseList(row.provenance ?? ""),
@@ -204,22 +196,6 @@ function parseEditions(value) {
     }
   }
   return [];
-}
-
-/**
- * Highest owned_games id among a game's editions (null when none/unparseable).
- * SQLite assigns these monotonically, making it an insertion-order proxy for
- * "recently added" — see mapRow's `latest_edition_id`.
- * @param {Array<Object>} editions
- * @returns {number|null}
- */
-function maxEditionId(editions) {
-  let max = null;
-  for (const edition of editions) {
-    const id = parseNumber(edition?.id);
-    if (id != null && (max == null || id > max)) max = id;
-  }
-  return max;
 }
 
 /**
